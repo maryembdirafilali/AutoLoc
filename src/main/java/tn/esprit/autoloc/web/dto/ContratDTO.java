@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ public class ContratDTO {
 
     @NotNull(message = "La date de signature est obligatoire")
     private LocalDate dateSignature;
+
+    private LocalDateTime dateEcheance;
 
     @NotNull(message = "Le montant total est obligatoire")
     @Positive(message = "Le montant total doit être strictement supérieur à zéro")

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,9 @@ public class ContratServiceImpl implements IContratService {
             Reservation reservation = reservationRepository.findById(contratDTO.getReservationId())
                     .orElseThrow(() -> new ResourceNotFoundException("Reservation", contratDTO.getReservationId()));
             contrat.setReservation(reservation);
+            if (contrat.getDateEcheance() == null && reservation.getDateFin() != null) {
+                contrat.setDateEcheance(reservation.getDateFin().atTime(LocalTime.MAX).withNano(0));
+            }
         }
 
         if (contrat.getPaiements() != null) {
@@ -73,12 +77,18 @@ public class ContratServiceImpl implements IContratService {
 
         existant.setMontantTotal(contratDTO.getMontantTotal());
         existant.setDateSignature(contratDTO.getDateSignature());
+        if (contratDTO.getDateEcheance() != null) {
+            existant.setDateEcheance(contratDTO.getDateEcheance());
+        }
         existant.setValide(contratDTO.isValide());
 
         if (contratDTO.getReservationId() != null) {
             Reservation reservation = reservationRepository.findById(contratDTO.getReservationId())
                     .orElseThrow(() -> new ResourceNotFoundException("Reservation", contratDTO.getReservationId()));
             existant.setReservation(reservation);
+            if (contratDTO.getDateEcheance() == null && reservation.getDateFin() != null) {
+                existant.setDateEcheance(reservation.getDateFin().atTime(LocalTime.MAX).withNano(0));
+            }
         }
 
         Contrat updated = contratRepository.save(existant);
@@ -116,6 +126,9 @@ public class ContratServiceImpl implements IContratService {
                         .build());
 
         contrat.setReservation(reservation);
+        contrat.setDateEcheance(reservation.getDateFin() != null
+                ? reservation.getDateFin().atTime(LocalTime.MAX).withNano(0)
+                : null);
         reservation.setContrat(contrat);
 
         Contrat saved = contratRepository.save(contrat);

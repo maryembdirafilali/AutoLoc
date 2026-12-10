@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,7 @@ public class Contrat {
     private Long idContrat;
 
     private LocalDate dateSignature;
+    private LocalDateTime dateEcheance;
     private BigDecimal montantTotal;
     private boolean valide;
 

@@ -110,3 +110,21 @@
    - **Risques de l'exposition directe** : Couplage fort entre le modèle de base de données et l'API publique, risque de sérialiser des champs sensibles ou des proxies Hibernate non initialisés (`LazyInitializationException`), et risque de boucles infinies de sérialisation.
    - **`Contrat.paiements`** utilise `@JsonManagedReference` car c'est une composition : le client a besoin de recevoir et d'envoyer la liste des paiements directement imbriquée dans le JSON du contrat.
    - **`Agence.vehicules`** utilise `@JsonIgnore` car la liste des véhicules n'a pas vocation à être sérialisée en entier à chaque consultation d'agence (volume potentiellement lourd et boucle avec l'attribut `Vehicule.agence`).
+
+## F. Requêtes métier
+
+Les requêtes sont exposées sous `/api/requetes` et documentées dans Swagger (`http://localhost:8085/api/swagger-ui.html`). Les critères se passent en paramètres de requête ; les dates utilisent `YYYY-MM-DD`.
+
+| Route | Paramètres | Résultat |
+| :--- | :--- | :--- |
+| `GET /api/requetes/contrats/client` | `nom`, `prenom` | Contrats associés aux réservations du client |
+| `GET /api/requetes/reservations/client-vehicule` | `clientId`, `vehiculeId`, `dateDebut`, `dateFin` | Réservations dont la date de fin est dans l'intervalle, décroissantes |
+| `GET /api/requetes/agences/contrats-superieurs` | `montant` | Agences ayant un contrat supérieur au montant |
+| `GET /api/requetes/vehicules/disponibles` | `ville`, `categorie`, `dateDebut`, `dateFin` | Véhicules disponibles sans réservation chevauchante (réservations annulées exclues) |
+| `GET /api/requetes/agences/chiffre-affaires` | — | Somme des montants des contrats par agence, y compris les agences à zéro |
+| `GET /api/requetes/contrats/echeance` | `heures` | Contrats dont l'échéance est comprise entre maintenant et maintenant + N heures |
+| `GET /api/requetes/clients/top-reservations` | — | Cinq clients ayant le plus de réservations |
+
+Les requêtes sont également préparées dans `postman/Requetes_metier.postman_collection.json`. Importer cette collection et l'environnement `postman/AutoLoc_local.postman_environment.json`, démarrer l'API et sélectionner l'environnement `local` pour les exécuter. Les réponses et captures d'écran doivent être enregistrées depuis Postman ou Swagger après exécution avec une base contenant des données ; les exemples de paramètres de la collection sont des valeurs de démonstration.
+
+L'entité réservation ne stocke que des dates (sans heure). Pour permettre le filtre horaire demandé, le contrat possède un champ `dateEcheance` horodaté : il est initialisé à 23:59:59 le jour de fin de la réservation lorsqu'un contrat est lié à une réservation. Une échéance peut aussi être fournie explicitement dans le DTO contrat.

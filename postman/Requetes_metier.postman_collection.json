@@ -1,0 +1,66 @@
+{
+  "info": {
+    "_postman_id": "4ff89e6d-2b55-4a46-9e34-73b77cd4c4a0",
+    "name": "AutoLoc - Requêtes métier",
+    "description": "Requêtes dérivées et JPQL, à exécuter avec l'environnement AutoLoc_local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Contrats d'un client (nom/prénom)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/contrats/client?nom=Ben%20Ali&prenom=Amine"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Réservations client/véhicule par date de fin décroissante",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/reservations/client-vehicule?clientId=1&vehiculeId=1&dateDebut=2026-01-01&dateFin=2026-12-31"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Agences avec contrats supérieurs au montant",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/agences/contrats-superieurs?montant=500"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Véhicules disponibles par ville/catégorie/période",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/vehicules/disponibles?ville=Tunis&categorie=BERLINE&dateDebut=2026-12-15&dateFin=2026-12-20"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Chiffre d'affaires par agence",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/agences/chiffre-affaires"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Contrats arrivant à échéance sous N heures",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/contrats/echeance?heures=24"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Top 5 des clients par réservations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requetes/clients/top-reservations"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"] } }]
+    }
+  ]
+}

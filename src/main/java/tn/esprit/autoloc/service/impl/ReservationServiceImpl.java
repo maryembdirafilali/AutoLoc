@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -157,6 +158,7 @@ public class ReservationServiceImpl implements IReservationService {
 
         Contrat contrat = Contrat.builder()
                 .dateSignature(requestDTO.getDateSignature() != null ? requestDTO.getDateSignature() : LocalDate.now())
+                .dateEcheance(requestDTO.getDateFin().atTime(LocalTime.MAX).withNano(0))
                 .montantTotal(montant != null ? montant : BigDecimal.ZERO)
                 .valide(requestDTO.isValide())
                 .reservation(savedReservation)
