@@ -72,3 +72,24 @@
    - `@Component` s'applique sur une classe pour en faire un bean détecté automatiquement par le component scanning. `@Bean` s'applique sur une méthode d'une classe `@Configuration` pour enregistrer explicitement une instance dans le conteneur.
    - `@Primary` définit le bean candidat prioritaire par défaut en cas d'ambiguïté. `@Qualifier` permet au consommateur de nommer explicitement le bean exact à injecter.
    - `IPaiementService` est en lecture seule car dans les règles métier d'AutoLoc, un paiement fait partie intégrante du cycle de vie d'un `Contrat` (composition forte). Les créations, modifications ou suppressions de paiements doivent impérativement être orchestrées via le contrat pour assurer l'intégrité financière.
+
+---
+
+## F. Programmation orientée aspect (AOP) et journalisation des services
+
+L'aspect `ServiceLoggingAspect` s'applique aux méthodes publiques des classes `*ServiceImpl` :
+
+| Advice | Utilisation | Exemple de log |
+| :--- | :--- | :--- |
+| `@Before` | Trace le début des opérations de lecture | `[AOP][BEFORE] Début de ClientServiceImpl.findAll()` |
+| `@Around` | Encadre les opérations d'écriture et mesure leur durée, sans intercepter ni masquer les exceptions | `[AOP][AROUND] Fin de ClientServiceImpl.create(..) en 12 ms` |
+| `@AfterReturning` | Indique la réussite et le type de résultat | `[AOP][AFTER RETURNING] ... terminé avec succès (résultat: ArrayList)` |
+| `@AfterThrowing` | Journalise l'exception et sa pile d'appel avant qu'elle remonte | `[AOP][AFTER THROWING] Échec de ...` |
+| `@After` | Journalise la fin de méthode dans tous les cas | `[AOP][AFTER] Exécution terminée pour ...` |
+
+Les paramètres et objets retournés ne sont pas imprimés, afin de ne pas exposer les données personnelles ou les DTO complets dans les logs. Les logs sont visibles dans la console de l'application et le niveau du package aspect est réglé à `INFO` dans `application.properties`.
+
+**Code source ajouté :**
+- Configuration AOP explicite : `src/main/java/tn/esprit/autoloc/config/AopConfiguration.java`
+- Aspect et advice de journalisation : `src/main/java/tn/esprit/autoloc/aspect/ServiceLoggingAspect.java`
+- Dépendance AspectJ requise par Spring Boot 4 : `spring-boot-starter-aspectj` dans `pom.xml`
